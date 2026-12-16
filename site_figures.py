@@ -75,8 +75,8 @@ fig.tight_layout(); fig.savefig(os.path.join(O, "2_tradeoff.png"), dpi=170, bbox
 sc = ref[(ref.h2 == 0.2) & (ref.swarmSurv == 0.3) & (ref.N == 250) & (ref.m.isin([0, .05, .1, .25]))][["scenario", "m"]]
 yy = y.merge(sc, on="scenario")
 fig, axs = plt.subplots(1, 4, figsize=(12, 3.1))
-specs = [("nSpring_mean", "Colonies alive in spring", 1, None), ("survExpected_mean", "Resistance (untreated survival)", 1, 0.8),
-         ("nCsdQueens_mean", "csd alleles carried by queens", 1, None), ("pHomBrood_mean", "Diploid-male brood (%)", 100, 5)]
+specs = [("nSpring_mean", "a  Colonies alive in spring", 1, None), ("survExpected_mean", "b  Resistance (untreated survival)", 1, 0.8),
+         ("nCsdQueens_mean", "c  csd alleles carried by queens", 1, None), ("pHomBrood_mean", "d  Diploid-male brood (%)", 100, 5)]
 for ax, (c, t, k, rl) in zip(axs, specs):
     for m, g in yy.groupby("m"):
         g = g.sort_values("year")
