@@ -134,26 +134,43 @@
 
 <section id="results">
   <h2>Results</h2>
-  <p class="muted">Swarm-founded colonies survive their first winter at 0.3 the rate of established colonies, as wild colonies do <a href="#ref-seeley-lh">[Seeley 2017b]</a>. Click a figure to open it full size.</p>
+  <p class="muted">All results here use the wild-like setting in which a new swarm survives its first winter at 0.3 times the rate of an established colony <a href="#ref-seeley-lh">[Seeley 2017b]</a>, with independent winters. Click a figure to open it full size.</p>
+
+  <h3>1. What happens to one apiary</h3>
+  <p>Start with a single untreated apiary of 250 hives at heritability 0.2. Within about five winters, mites kill most colonies and the apiary falls to around 20. The survivors are, on average, the more resistant colonies. Their daughters refill the hives, and resistance climbs year after year. But the crash has a cost: with so few queens left, the apiary loses most of its sex (csd) alleles, and diploid-male brood rises to about 10%.</p>
+  <figure>
+    <h4>Crash, loss of sex alleles, then recovery</h4>
+    <a href="figures/3_story.png"><img src="figures/3_story.png" alt="Four panels over 30 years: colonies alive, resistance, csd alleles and diploid-male brood." loading="lazy"></a>
+    <figcaption>One apiary of 250 hives, heritability 0.2. Lines are the share of matings with outside drones. Means over apiaries still alive; dotted lines mark 0.80 survival and 5% diploid-male brood.</figcaption>
+  </figure>
+
+  <h3>2. Gene flow and apiary size</h3>
+  <p>Drones from outside the apiary bring two things: unselected, susceptible genes, and new sex alleles. The first slows the rise in resistance; the second refills the sex locus. Apiary size works on both, because a larger apiary crashes to more survivors.</p>
   <figure>
     <h4>Resistance over time, by gene flow and apiary size</h4>
-    <a href="figures/nov12/time_swarm03_2_resistance_independent_winters.png"><img src="figures/nov12/time_swarm03_2_resistance_independent_winters.png" alt="Resistance over time, by gene flow and apiary size" loading="lazy"></a>
-    <figcaption>Expected untreated winter survival of an established colony, starting at 0.30 in unselected stock (dashed line 0.80). Panels are apiary size; lines are the share of matings with outside drones. Heritability 0.2.</figcaption>
+    <a href="figures/nov12/time_swarm03_2_resistance_independent_winters.png"><img src="figures/nov12/time_swarm03_2_resistance_independent_winters.png" alt="Resistance over 30 years by apiary size and outside matings." loading="lazy"></a>
+    <figcaption>Expected untreated winter survival of an established colony, starting at 0.30 in unselected stock (dashed line 0.80). Panels are apiary size; lines are the share of matings with outside drones. Heritability 0.2. Bands &plusmn;1 SD.</figcaption>
   </figure>
   <figure>
     <h4>Sex-allele (csd) diversity over time</h4>
-    <a href="figures/nov12/time_swarm03_3_csd_diversity_independent_winters.png"><img src="figures/nov12/time_swarm03_3_csd_diversity_independent_winters.png" alt="Sex-allele (csd) diversity over time" loading="lazy"></a>
-    <figcaption>csd alleles carried by queens, by apiary size and share of matings with outside drones. The early crash strips the sex locus; outside drones restore it.</figcaption>
+    <a href="figures/nov12/time_swarm03_3_csd_diversity_independent_winters.png"><img src="figures/nov12/time_swarm03_3_csd_diversity_independent_winters.png" alt="csd alleles over 30 years by apiary size and outside matings." loading="lazy"></a>
+    <figcaption>csd alleles carried by queens, by apiary size and share of matings with outside drones.</figcaption>
   </figure>
+
+  <h3>3. The trade-off</h3>
+  <p>Put the two outcomes side by side and the tension is plain. Closed apiaries become resistant but keep few sex alleles. A small share of outside matings (about 5%) keeps the apiary resistant while roughly doubling its sex alleles. From about 10% upward, the incoming susceptibility pulls the apiary out of the resistant zone. At every level of gene flow, larger apiaries keep more alleles.</p>
   <figure>
-    <h4>Fate of every run, by heritability, gene flow and apiary size</h4>
-    <a href="figures/nov12/fate_swarms_left_wild_independent_winters.png"><img src="figures/nov12/fate_swarms_left_wild_independent_winters.png" alt="Fate of every run, by heritability, gene flow and apiary size" loading="lazy"></a>
-    <figcaption>Resistant with diploid-male brood under 5%; resistant but over 5%; alive but short of 0.80 by year 20; died out.</figcaption>
+    <h4>Gene flow buys sex alleles but costs resistance</h4>
+    <a href="figures/2_tradeoff.png"><img src="figures/2_tradeoff.png" alt="Scatter of resistance against csd alleles at year 20, coloured by outside matings." loading="lazy"></a>
+    <figcaption>Heritability 0.2. Each point is one apiary size (50 to 1,000 hives; bigger dot = more hives); colour is the share of matings with outside drones. Means at year 20 over apiaries still alive. Shaded: resistant (untreated survival at least 0.80).</figcaption>
   </figure>
+
+  <h3>4. Where it works</h3>
+  <p>Combining both goals gives the recipe. An apiary ends resistant with diploid-male brood at or under 5% only when heritability is at least 0.2, it has a few hundred hives or more, and no more than about 10% of matings are with outside drones. At heritability 0.1, no design works.</p>
   <figure>
-    <h4>Apiaries still alive over time</h4>
-    <a href="figures/nov12/time_swarm03_1_apiary_survival_independent_winters.png"><img src="figures/nov12/time_swarm03_1_apiary_survival_independent_winters.png" alt="Apiaries still alive over time" loading="lazy"></a>
-    <figcaption>Share of apiaries with at least one colony left, by apiary size and share of matings with outside drones.</figcaption>
+    <h4>Share of apiaries resistant with a healthy sex locus</h4>
+    <a href="figures/1_recipe_map.png"><img src="figures/1_recipe_map.png" alt="Heatmap of success by apiary size, outside matings and heritability." loading="lazy"></a>
+    <figcaption>Percentage of simulated apiaries that are alive at year 30, reached 0.80 untreated winter survival by year 20 and had diploid-male brood at or under 5% at year 20. n is the number of simulated apiaries (independent 30-year runs) behind each cell; hatched cells have a 95% interval wider than 50 points.</figcaption>
   </figure>
 </section>
 

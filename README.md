@@ -54,6 +54,7 @@ Full tables: [`results/RESULTS.md`](results/RESULTS.md), [`RESULTS_treatment.md`
 | `aggregate.R` | Summarise per-replicate output into `summary_by_scenario.csv`, `yearly_by_scenario.csv`, `qtl_fate.csv` |
 | `plots.R`, `time_plots.R`, `fate.R`, `fate_map.R`, `major_loci.R`, `compare_treatment*.R` | Working figures and analyses |
 | `paper_fig*.R` | Draft paper figures (180 mm, 8 pt, PDF and 600 dpi PNG) |
+| `site_figures.py` | The three summary figures on the project site (Python, matplotlib) |
 | `paper/` | Paper figures with their plotted data (`*_data.csv`), figure plan and draft legends |
 | `results/`, `results_major/` | Summary tables (CSV), working figures and the results write-ups |
 | `tests/` | Smoke tests, checks and the version 4 equivalence test |
