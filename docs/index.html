@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimBee: can untreated honey bees evolve Varroa resistance?</title>
+<meta name="description" content="SimBee simulates treatment-free (Darwinian) beekeeping to ask when natural selection alone makes an apiary resistant to Varroa mites.">
+<style>
+  :root { --ink:#1d1d1f; --muted:#5b5b60; --line:#e3e1dc; --bg:#fbfaf7; --accent:#b8650f; --accent-soft:#fdf1e3; --blue:#2a6fc9; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  a { color:var(--blue); }
+  header.hero { background:linear-gradient(135deg,#2b1d0e 0%,#5a3510 60%,#8a5214 100%); color:#fff; padding:72px 24px 56px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  header.hero .wrap { padding:0; }
+  .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:13px; opacity:.8; margin:0 0 12px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height:1.1; margin:0 0 16px; }
+  .lede { font-size: 20px; max-width: 760px; opacity:.95; margin:0 0 28px; }
+  .btns a { display:inline-block; margin:0 10px 10px 0; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:600; font-size:15px; }
+  .btn-primary { background:#f5b041; color:#2b1d0e; }
+  .btn-ghost { border:1px solid rgba(255,255,255,.55); color:#fff; }
+  nav.toc { position:sticky; top:0; z-index:5; background:rgba(251,250,247,.95); backdrop-filter: blur(6px); border-bottom:1px solid var(--line); }
+  nav.toc .wrap { display:flex; gap:22px; overflow-x:auto; padding-top:12px; padding-bottom:12px; font-size:15px; white-space:nowrap; }
+  nav.toc a { color:var(--muted); text-decoration:none; }
+  nav.toc a:hover { color:var(--ink); }
+  section { padding: 56px 0 8px; }
+  h2 { font-size: 28px; margin: 0 0 16px; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  .muted { color: var(--muted); }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap:16px; margin: 20px 0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  .card .num { font-size: 30px; font-weight: 700; color: var(--accent); line-height:1.1; }
+  .card p { margin: 6px 0 0; font-size: 15.5px; }
+  ol.cycle { padding-left: 22px; }
+  ol.cycle li { margin-bottom: 8px; }
+  figure { margin: 28px 0 36px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; }
+  figure img { width:100%; height:auto; display:block; border-radius:4px; }
+  figcaption { font-size: 15px; color: var(--muted); margin-top: 12px; }
+  figcaption b { color: var(--ink); }
+  table { border-collapse: collapse; width:100%; font-size:15px; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align: top; }
+  th { background:#f4f1ea; font-weight:600; }
+  tr:last-child td { border-bottom:0; }
+  .tablewrap { overflow-x:auto; }
+  pre { background:#1f1d1a; color:#f3efe6; padding:16px 18px; border-radius:10px; overflow-x:auto; font-size:14px; line-height:1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  p code, li code, td code { background:#efece5; padding:1px 5px; border-radius:4px; }
+  .note { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 6px; font-size: 15.5px; }
+  footer { margin-top: 56px; padding: 28px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .grid2 { display:grid; grid-template-columns: 1fr; gap: 0; }
+  figure h4 { margin: 0 0 10px; font-size: 16px; }
+  td.src { color: var(--muted); font-size: 14px; }
+  ol.refs li { margin-bottom:8px; font-size:15px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">SimBee &middot; honey bee population genetics</p>
+    <h1>Can an untreated apiary evolve resistance to <i>Varroa</i>?</h1>
+    <p class="lede">SimBee simulates Darwinian, treatment-free beekeeping for 30 years. Mites, winter, swarming and
+      drone competition decide which colonies pass on their genes. We ask how large an apiary must be, and how much
+      mating with outside drones it can absorb, to become resistant without losing its sex alleles.</p>
+    <div class="btns">
+      <p style="font-size:15px;opacity:.85;margin:0 0 20px">This project is an experiment in doing research with AI: I built it together with Anthropic&rsquo;s Claude Opus and Claude Fable, on SIMplyBee in R. The results have not been peer reviewed.</p>
+      <a class="btn-primary" href="https://github.com/harpur/SimBee">Code on GitHub</a>
+      <a class="btn-ghost" href="#variables">Variables</a>
+      <a class="btn-ghost" href="#results">Results</a>
+      <a class="btn-ghost" href="#explorer">Explore</a>
+      
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#variables">Variables</a>
+  <a href="#model">Model</a>
+  <a href="#results">Results</a>
+  <a href="#limits">Limits</a>
+  <a href="#run">Run it</a>
+  <a href="#explorer">Explore</a>
+  <a href="#references">References</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="variables">
+  <h2>Variables and assumed ranges</h2>
+  <h3>What we varied</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Variable</th><th>Range</th><th>Basis</th></tr>
+    <tr><td>Heritability of mite load</td><td>0.1, 0.2, 0.3 (plus a heritability-0 control in the repo)</td><td class="src">Published estimates for Varroa-resistance traits span about 0.06 to 0.46 <a href="#ref-harbo">[Harbo &amp; Harris 1999]</a>; reviewed in <a href="#ref-guichard">[Guichard et al. 2020]</a></td></tr>
+    <tr><td>Apiary size</td><td>50 to 1,000 hives (10 and 25 at heritability 0.2)</td><td class="src">Design choice, from a hobby apiary to a large operation</td></tr>
+    <tr><td>Share of matings with outside (unselected) drones</td><td>0, 5, 10, 25% (also 2% and 50% at heritability 0.2)</td><td class="src">Design choice, from a fully isolated apiary to heavy gene flow</td></tr>
+  </table></div>
+  <h3>Held fixed</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Parameter</th><th>Value</th><th>Basis</th></tr>
+    <tr><td>October mite load of unselected colonies</td><td>4.52 mites/100 bees</td><td class="src">Chemical-free arm of <a href="#ref-underwood">[Underwood et al. 2023]</a></td></tr>
+    <tr><td>Winter survival of unselected colonies</td><td>0.30</td><td class="src">Calibrated to the chemical-free arm of <a href="#ref-underwood">[Underwood et al. 2023]</a></td></tr>
+    <tr><td>First-winter survival of a new swarm</td><td>0.3 &times; an established colony</td><td class="src">Wild colonies near Ithaca: 0.23 for founder colonies against 0.81 for established ones <a href="#ref-seeley-lh">[Seeley 2017b]</a></td></tr>
+    <tr><td>Swarming as the only reproduction; no treatment, culling or grafting</td><td>&mdash;</td><td class="src">Darwinian beekeeping <a href="#ref-seeley-db">[Seeley 2017a]</a></td></tr>
+    <tr><td>Trait architecture</td><td>1,000 additive loci</td><td class="src">Assumed</td></tr>
+    <tr><td>Swarming probability; afterswarms; supersedure</td><td>0.9; mean 1 (max 2); 0.3 per year</td><td class="src">Assumed</td></tr>
+    <tr><td>Strength cost of mites and of diploid-male brood</td><td>exp(&minus;0.5) per SD of log mites; in proportion to diploid-male brood</td><td class="src">Assumed</td></tr>
+    <tr><td>Drones per queen</td><td>mean 15</td><td class="src">Assumed</td></tr>
+    <tr><td>Sex locus (csd)</td><td>diploid males are lost brood; outside population carries every csd allele</td><td class="src">Complementary sex determination <a href="#ref-zayed">[Zayed &amp; Packer 2005]</a>; about 116 to 145 csd alleles worldwide <a href="#ref-lechner">[Lechner et al. 2014]</a></td></tr>
+    <tr><td>Run length; resistance target</td><td>30 years; 0.80 untreated survival by year 20</td><td class="src">Design choice</td></tr>
+    <tr><td>Simulation engine</td><td>SIMplyBee 0.4.1 on AlphaSimR 1.6.1</td><td class="src"><a href="#ref-simplybee">[Obšteter et al. 2023]</a>; <a href="#ref-alphasimr">[Gaynor et al. 2021]</a></td></tr>
+  </table></div>
+</section>
+
+<section id="model">
+  <h2>The model</h2>
+  <p>SimBee is an individual-based model built in R on <a href="https://github.com/HighlanderLab/SIMplyBee">SIMplyBee</a> <a href="#ref-simplybee">[Obšteter et al. 2023]</a>
+    and <a href="https://github.com/gaynorr/AlphaSimR">AlphaSimR</a> <a href="#ref-alphasimr">[Gaynor et al. 2021]</a>. Every queen, drone and worker carries a genome.
+    The beekeeper never treats, ranks or chooses parents; winter death is the only selection.</p>
+  <figure>
+    <img src="figures/Fig1_model.png" alt="Diagram of the annual cycle: spring, reproduction by swarming, mating, hiving, October mite load, winter death." loading="lazy">
+    <figcaption><b>The annual cycle.</b> Each simulated year, for every colony in an apiary of N hives.</figcaption>
+  </figure>
+  <ol class="cycle">
+    <li><b>Spring.</b> Colonies are last winter's survivors. Colony strength falls with mite load and with diploid-male brood.</li>
+    <li><b>Swarming</b> is the only female reproduction: a prime swarm plus up to two afterswarms, all headed by the old queen or her daughters.</li>
+    <li><b>Mating.</b> Each queen mates with about 15 drones. A share <i>m</i> are from a large unselected outside population; the rest come from apiary colonies in proportion to their strength.</li>
+    <li><b>Hiving.</b> Swarms fill empty hives up to N; extra swarms leave.</li>
+    <li><b>Mite load.</b> October mite count = genetic value + environment, calibrated to untreated colonies <a href="#ref-underwood">[Underwood et al. 2023]</a>.</li>
+    <li><b>Winter.</b> Colonies whose mites pass a lethal threshold die. An apiary is extinct when no colony survives a winter.</li>
+  </ol>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <p class="muted">Swarm-founded colonies survive their first winter at 0.3 the rate of established colonies, as wild colonies do <a href="#ref-seeley-lh">[Seeley 2017b]</a>. Click a figure to open it full size.</p>
+  <figure>
+    <h4>Resistance over time, by gene flow and apiary size</h4>
+    <a href="figures/nov12/time_swarm03_2_resistance_independent_winters.png"><img src="figures/nov12/time_swarm03_2_resistance_independent_winters.png" alt="Resistance over time, by gene flow and apiary size" loading="lazy"></a>
+    <figcaption>Expected untreated winter survival of an established colony, starting at 0.30 in unselected stock (dashed line 0.80). Panels are apiary size; lines are the share of matings with outside drones. Heritability 0.2.</figcaption>
+  </figure>
+  <figure>
+    <h4>Sex-allele (csd) diversity over time</h4>
+    <a href="figures/nov12/time_swarm03_3_csd_diversity_independent_winters.png"><img src="figures/nov12/time_swarm03_3_csd_diversity_independent_winters.png" alt="Sex-allele (csd) diversity over time" loading="lazy"></a>
+    <figcaption>csd alleles carried by queens, by apiary size and share of matings with outside drones. The early crash strips the sex locus; outside drones restore it.</figcaption>
+  </figure>
+  <figure>
+    <h4>Fate of every run, by heritability, gene flow and apiary size</h4>
+    <a href="figures/nov12/fate_swarms_left_wild_independent_winters.png"><img src="figures/nov12/fate_swarms_left_wild_independent_winters.png" alt="Fate of every run, by heritability, gene flow and apiary size" loading="lazy"></a>
+    <figcaption>Resistant with diploid-male brood under 5%; resistant but over 5%; alive but short of 0.80 by year 20; died out.</figcaption>
+  </figure>
+  <figure>
+    <h4>Apiaries still alive over time</h4>
+    <a href="figures/nov12/time_swarm03_1_apiary_survival_independent_winters.png"><img src="figures/nov12/time_swarm03_1_apiary_survival_independent_winters.png" alt="Apiaries still alive over time" loading="lazy"></a>
+    <figcaption>Share of apiaries with at least one colony left, by apiary size and share of matings with outside drones.</figcaption>
+  </figure>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <p>Not modelled: Seeley's environmental half (spacing, small cavities, propolis) <a href="#ref-seeley-db">[Seeley 2017a]</a>; reinfestation between colonies and
+    the mite drop from swarming brood breaks; mite evolution; a separate tolerance trait; escaped swarms joining the
+    feral population; bait hives catching feral swarms. Swarming rates, supersedure and the cost of mites to colony
+    strength have no direct calibration. Several cells rest on 10 runs, so their intervals are wide.</p>
+  <p class="note">Results and figures are drafts and may change.</p>
+</section>
+
+<section id="run">
+  <h2>Run it</h2>
+  <p>Requires R (built with 4.3.3), AlphaSimR 1.6.1 and SIMplyBee 0.4.1.</p>
+<pre><code>git clone https://github.com/harpur/SimBee.git
+cd SimBee
+Rscript tests/smoke.R                       # quick check that the model runs
+Rscript run_scenario.R 43 20 results        # the 250-hive reference apiary, 20 runs
+./run_queue.sh queue_main.txt               # block A on 4 cores
+sbatch slurm_array.sh                       # all 607 scenarios on a SLURM cluster
+Rscript aggregate.R results &amp;&amp; Rscript plots.R results</code></pre>
+  <p>Full model description, parameters and every script's arguments are in
+    <a href="https://github.com/harpur/SimBee/blob/main/MODEL.md">MODEL.md</a>; full result tables in
+    <a href="https://github.com/harpur/SimBee/blob/main/results/RESULTS.md">results/RESULTS.md</a>.</p>
+</section>
+
+<section id="explorer">
+  <h2>Explore the results</h2>
+  <p>Pick a starting condition. The charts show every share of outside matings for that condition, with the one you pick in bold.
+    Each setting is the mean of 10 to 40 simulated apiaries run for 30 years, with no treatment and independent winters.
+    The data are in <a href="https://github.com/harpur/SimBee/blob/main/docs/explorer_data.json">explorer_data.json</a>.</p>
+  <div class="ctl" id="ctl"></div>
+  <div class="cards" id="fatecards"></div>
+  <div class="charts">
+    <div class="chart"><h4>Resistance: expected untreated winter survival</h4><div id="ch-surv"></div></div>
+    <div class="chart"><h4>Apiaries still alive (%)</h4><div id="ch-alive"></div></div>
+    <div class="chart"><h4>csd alleles carried by queens</h4><div id="ch-csd"></div></div>
+    <div class="chart"><h4>Diploid-male brood (%)</h4><div id="ch-dm"></div></div>
+  </div>
+  <div id="legend" class="legend"></div>
+  <p class="muted" style="font-size:14px">Survival, csd and diploid-male lines are means over apiaries still alive and stop when fewer than 3 are left.
+    Resistant = expected untreated winter survival of an established colony reached 0.80 by year 20 and the apiary is alive at year 30.</p>
+</section>
+
+<style>
+  .ctl { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:18px 0; }
+  .ctl .grp { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .ctl .lab { font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .ctl button { font:inherit; font-size:14px; border:1px solid var(--line); background:#f7f5f0; border-radius:7px; padding:5px 10px; margin:0 5px 5px 0; cursor:pointer; }
+  .ctl button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .ctl button:disabled { opacity:.35; cursor:not-allowed; }
+  .charts { display:grid; grid-template-columns: repeat(auto-fit,minmax(420px,1fr)); gap:16px; }
+  .chart { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 14px 6px; }
+  .chart h4 { margin:0 0 6px; font-size:15px; }
+  .chart svg { width:100%; height:auto; display:block; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; margin:14px 0 6px; font-size:14px; }
+  .legend span i { display:inline-block; width:22px; height:3px; vertical-align:middle; margin-right:6px; border-radius:2px; }
+  .fate .num { font-size:26px; }
+  @media (max-width:520px){ .charts { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+(async function(){
+  const D = await fetch('explorer_data.json').then(r=>r.json());
+  const uniq = k => [...new Set(D.map(d=>d[k]))].sort((a,b)=>a-b);
+  const state = { h2:0.2, ss:0.3, N:250, m:0 };
+  const labels = {
+    h2:['Heritability of mite load', v=>v],
+    ss:['First-winter survival of new swarms (× established)', v=>v],
+    N:['Hives in the apiary', v=>v.toLocaleString()],
+    m:['Matings with outside drones', v=>Math.round(v*100)+'%']
+  };
+  const colours = ['#e8913a','#9cc3ee','#5b9be0','#2f6fc4','#1b4a8f','#0b2a55'];
+  const mAll = uniq('m');
+  const col = m => colours[mAll.indexOf(m)];
+  const ok = s => D.some(d => d.h2===s.h2 && d.ss===s.ss && d.N===s.N && d.m===s.m);
+  const ctl = document.getElementById('ctl');
+
+  function drawControls(){
+    ctl.innerHTML='';
+    for (const k of ['h2','ss','N','m']){
+      const g=document.createElement('div'); g.className='grp';
+      g.innerHTML='<div class="lab">'+labels[k][0]+'</div>';
+      for (const v of uniq(k)){
+        const b=document.createElement('button'); b.textContent=labels[k][1](v);
+        const trial={...state,[k]:v};
+        b.disabled = !ok(trial) && !(k!=='m' && D.some(d=>d.h2===trial.h2&&d.ss===trial.ss&&d.N===trial.N));
+        if (state[k]===v) b.className='on';
+        b.onclick=()=>{ state[k]=v; if(!ok(state)){ const alt=D.filter(d=>d.h2===state.h2&&d.ss===state.ss&&d.N===state.N); if(alt.length) state.m=alt[0].m; } render(); };
+        g.appendChild(b);
+      }
+      ctl.appendChild(g);
+    }
+  }
+
+  function chart(el, series, yMax, yFmt, refLine){
+    const W=460,H=250,L=44,R=10,T=10,B=30, x=t=>L+(t-1)/29*(W-L-R), y=v=>T+(1-v/yMax)*(H-T-B);
+    let s='<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+    for (let i=0;i<=4;i++){ const v=yMax*i/4; s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#eee"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="11" text-anchor="end" fill="#666">'+yFmt(v)+'</text>'; }
+    for (const t of [1,10,20,30]) s+='<text x="'+x(t)+'" y="'+(H-10)+'" font-size="11" text-anchor="middle" fill="#666">'+t+'</text>';
+    s+='<text x="'+((L+W-R)/2)+'" y="'+(H+2)+'" font-size="11" text-anchor="middle" fill="#666">Year</text>';
+    if (refLine!=null) s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(refLine)+'" y2="'+y(refLine)+'" stroke="#444" stroke-dasharray="4 4"/>';
+    for (const se of series){
+      let d='', pen=false;
+      se.vals.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?'L':'M')+x(i+1).toFixed(1)+','+y(Math.min(v,yMax)).toFixed(1); pen=true; });
+      s+='<path d="'+d+'" fill="none" stroke="'+se.col+'" stroke-width="'+(se.on?3.2:1.6)+'" opacity="'+(se.on?1:0.75)+'"/>';
+    }
+    el.innerHTML=s+'</svg>';
+  }
+
+  function render(){
+    drawControls();
+    const rows=D.filter(d=>d.h2===state.h2&&d.ss===state.ss&&d.N===state.N).sort((a,b)=>a.m-b.m);
+    const cur=rows.find(d=>d.m===state.m);
+    const f=cur.fates, pct=v=>Math.round(100*(v||0))+'%';
+    document.getElementById('fatecards').innerHTML=
+      '<div class="card fate"><div class="num">'+pct(f.resOK)+'</div><p>resistant with diploid-male brood at or under 5%</p></div>'+
+      '<div class="card fate"><div class="num">'+pct(f.resDM)+'</div><p>resistant but over 5% diploid-male brood</p></div>'+
+      '<div class="card fate"><div class="num">'+pct(f.short)+'</div><p>alive at year 30 but short of 0.80 survival by year 20</p></div>'+
+      '<div class="card fate"><div class="num">'+pct(f.died)+'</div><p>died out within 30 years</p></div>'+
+      '<p class="muted" style="grid-column:1/-1;margin:0;font-size:14px">Fate of '+cur.reps+' simulated apiaries at this setting.</p>';
+    const mask=(r,k)=>r[k].map((v,i)=>r.nAlive[i]>=3?v:null);
+    const ser=k=>rows.map(r=>({col:col(r.m),on:r.m===state.m,vals:k==='alive'?r.alive.map(v=>v*100):k==='dm'?mask(r,'dm').map(v=>v==null?null:v*100):mask(r,k)}));
+    chart(document.getElementById('ch-surv'), ser('surv'), 1, v=>v.toFixed(2), 0.8);
+    chart(document.getElementById('ch-alive'), ser('alive'), 100, v=>Math.round(v));
+    const csdMax=Math.max(...rows.flatMap(r=>mask(r,'csd').filter(v=>v!=null)));
+    chart(document.getElementById('ch-csd'), ser('csd'), Math.ceil(csdMax/50)*50, v=>Math.round(v));
+    const dmMax=Math.max(10,...rows.flatMap(r=>mask(r,'dm').filter(v=>v!=null).map(v=>v*100)));
+    chart(document.getElementById('ch-dm'), ser('dm'), Math.ceil(dmMax/5)*5, v=>Math.round(v), 5);
+    document.getElementById('legend').innerHTML='<span style="color:var(--muted)">Outside matings:</span>'+rows.map(r=>'<span style="font-weight:'+(r.m===state.m?700:400)+'"><i style="background:'+col(r.m)+'"></i>'+Math.round(r.m*100)+'%</span>').join('');
+  }
+  render();
+})();
+</script>
+
+<section id="references">
+  <h2>References</h2>
+  <ol class="refs">
+    <li id="ref-alphasimr">Gaynor RC, Gorjanc G, Hickey JM (2021) AlphaSimR: an R package for breeding program simulations. <i>G3: Genes, Genomes, Genetics</i> 11(2):jkaa017. <a href="https://doi.org/10.1093/g3journal/jkaa017">doi.org/10.1093/g3journal/jkaa017</a></li>
+    <li id="ref-guichard">Guichard M, Dietemann V, Neuditschko M, Dainat B (2020) Advances and perspectives in selecting resistance traits against the parasitic mite <i>Varroa destructor</i> in honey bees. <i>Genetics Selection Evolution</i> 52:71. <a href="https://doi.org/10.1186/s12711-020-00591-1">doi.org/10.1186/s12711-020-00591-1</a></li>
+    <li id="ref-harbo">Harbo JR, Harris JW (1999) Heritability in honey bees (Hymenoptera: Apidae) of characteristics associated with resistance to <i>Varroa jacobsoni</i> (Mesostigmata: Varroidae). <i>Journal of Economic Entomology</i> 92:261&ndash;265. <a href="https://www.ars.usda.gov/ARSUserFiles/60500500/PDFFiles/301-400/364-Harbo--Heritability%20in%20Honey%20Bees.pdf">link</a></li>
+    <li id="ref-lechner">Lechner S, Ferretti L, Schöning C, Kinuthia W, Willemsen D, Hasselmann M (2014) Nucleotide variability at its limit? Insights into the number and evolutionary dynamics of the sex-determining specificities of the honey bee <i>Apis mellifera</i>. <i>Molecular Biology and Evolution</i> 31:272&ndash;287. <a href="https://doi.org/10.1093/molbev/mst207">doi.org/10.1093/molbev/mst207</a></li>
+    <li id="ref-simplybee">Obšteter J, Strachan LK, Bubnič J, Prešern J, Gorjanc G (2023) SIMplyBee: an R package to simulate honeybee populations and breeding programs. <i>Genetics Selection Evolution</i> 55:31. <a href="https://doi.org/10.1186/s12711-023-00798-y">doi.org/10.1186/s12711-023-00798-y</a></li>
+    <li id="ref-seeley-db">Seeley TD (2017a) Darwinian beekeeping: an evolutionary approach to apiculture. <i>Bees for Development Journal</i> 122. <a href="https://issuu.com/beesfd/docs/122_bfdj_mar2017">link</a></li>
+    <li id="ref-seeley-lh">Seeley TD (2017b) Life-history traits of wild honey bee colonies living in forests around Ithaca, NY, USA. <i>Apidologie</i> 48:743&ndash;754. <a href="https://doi.org/10.1007/s13592-017-0519-1">doi.org/10.1007/s13592-017-0519-1</a></li>
+    <li id="ref-underwood">Underwood RM, Lawrence BL, Turley NE, Cambron-Kopco LD, Kietzman PM, Traver BE, López-Uribe MM (2023) A longitudinal experiment demonstrates that honey bee colonies managed organically are as healthy and productive as those managed conventionally. <i>Scientific Reports</i> 13:6072. <a href="https://doi.org/10.1038/s41598-023-32824-w">doi.org/10.1038/s41598-023-32824-w</a></li>
+    <li id="ref-zayed">Zayed A, Packer L (2005) Complementary sex determination substantially increases extinction proneness of haplodiploid populations. <i>PNAS</i> 102:10742&ndash;10746. <a href="https://doi.org/10.1073/pnas.0502271102">doi.org/10.1073/pnas.0502271102</a></li>
+  </ol>
+</section>
+</main>
+
+<footer><div class="wrap">
+  SimBee &middot; <a href="https://github.com/harpur/SimBee">github.com/harpur/SimBee</a> &middot;
+  Built on SIMplyBee and AlphaSimR. Code released under the MIT License.
+</div></footer>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Per-replicate simulation output (about 500 MB in total; regenerate with run_scenario.R)
+*.rds
+logs/
+
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*~
