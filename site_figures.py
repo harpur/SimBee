@@ -64,11 +64,15 @@ for m, g in d.groupby("m"):
 ax.set_yscale("log"); ax.axvline(0.8, color="#444", ls=":", lw=1)
 ax.set_xlabel("Resistance at year 20: expected untreated winter survival"); ax.set_ylabel("csd alleles carried by queens at year 20 (log)")
 ax.text(0.805, ax.get_ylim()[1] * 0.8, "resistant →", fontsize=8, color="#333")
-ax.text(0.83, 5, "resistant but\ninbred at the sex locus", fontsize=8, color="#8a3b12")
-ax.legend(title="Outside matings", frameon=False, fontsize=8, title_fontsize=8, loc="upper left")
+ax.text(0.875, 6.5, "resistant but\ninbred at the sex locus", fontsize=8, color="#8a3b12")
+leg1 = ax.legend(title="Outside matings", frameon=False, fontsize=8, title_fontsize=8, loc="upper left")
+ax.add_artist(leg1)
+hand = [ax.scatter([], [], s=12 + n / 6, color="#9a9a9a", edgecolor="white", lw=.6) for n in (50, 100, 250, 500, 1000)]
+ax.legend(hand, ["50", "100", "250", "500", "1,000"], title="Hives in the apiary", frameon=False, fontsize=8,
+          title_fontsize=8, loc="upper left", bbox_to_anchor=(0.16, 1.0), labelspacing=1.1, borderpad=0.6)
 ax.set_title("The trade-off: gene flow buys sex alleles, costs resistance", loc="left", fontweight="bold")
-fig.text(0.01, -0.03, "Heritability 0.2, swarm survival 0.3, independent winters. Each point is one apiary size (50 to 1,000 hives; "
-         "bigger dot = more hives), mean over apiaries still alive.", fontsize=7.5, color="#555")
+fig.text(0.01, -0.03, "Heritability 0.2, swarm survival 0.3, independent winters. Each point is one setting (apiary size x outside matings): "
+         "mean resistance and csd alleles at year 20 over apiaries still alive.", fontsize=7.5, color="#555")
 fig.tight_layout(); fig.savefig(os.path.join(O, "2_tradeoff.png"), dpi=170, bbox_inches="tight"); plt.close()
 
 # 3. Story of one apiary
