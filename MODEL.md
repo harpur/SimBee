@@ -1,3 +1,33 @@
+# Version 6: reinfestation, swarm brood break, effective csd alleles
+
+**What changed from version 5** (all switches off by default; with them off the model reproduces version 5 draw for
+draw, checked against stored version 5 runs by `Rscript tests/equiv_v5.R . <storedResultsDir>`):
+- **Reinfestation within yards** (`yardSize`, `driftMax`, `driftHalf`, `yardRef`, `bombShare`). The N hives stand in
+  yards of `yardSize` hives (`Inf` = one yard). Each October colonies are placed in randomly chosen hives and a colony's
+  mite count becomes M = M_own + drift + bomb, where
+  drift = `driftMax` x k / (k + `driftHalf`) x (mean own count of its k yard neighbours), and
+  bomb = `bombShare` x (sum of own counts of yard neighbours that are collapsing this autumn) / k.
+  A colony is collapsing when its own count is above `octDeathMites`. Drift rises with the number of neighbours and
+  saturates; mite bombs scale with the number of collapsing neighbours (Seeley & Smith 2015, Apidologie 46:716;
+  Peck & Seeley 2019, PLoS ONE 14:e0218392). The Underwood calibration of `octMeanMites` is taken to include drift in a
+  yard of `yardRef` hives, so own counts are scaled down by 1 + `driftMax` x (`yardRef`-1)/(`yardRef`-1+`driftHalf`): yards
+  smaller than `yardRef` are better off than the calibration, larger ones worse. `survExpected` stays the expected
+  survival of a colony of a given genotype at the reference density without mite bombs; realised survival
+  (`survRealized`) includes reinfestation. Because part of a colony's count now reflects its neighbours, the share of
+  variance in log mite count explained by the colony's genotype falls; it is reported each year as `r2GMites`.
+- **Swarm brood break** (`swarmMiteCut`, `parentMiteCut`): the October mite count of a colony founded by a swarm (prime
+  swarm or afterswarm) is multiplied by 1 - `swarmMiteCut`, and that of a parent hive that swarmed and was requeened by a
+  daughter by 1 - `parentMiteCut` (Loftus, Smith & Seeley 2016, PLoS ONE 11:e0150362). These are sensitivity
+  parameters; no published value is used.
+- **New outputs:** `neCsdQueens` and `neCsdPool`, the effective number of csd alleles (1 / sum p^2) among queens and among
+  queens plus their mates; `meanMitesOwn`, `meanDrift`, `meanBomb`, `nCollapsing`, `r2GMites` per year; year-20
+  `neCsdQueensY20`, `neCsdPoolY20`, `r2GMitesY20`. Diploid-male brood is close to 1 / (effective number of alleles in the
+  mating pool), so effective numbers, unlike counts of distinct alleles, are comparable between the 128-allele and
+  100,000-allele settings.
+- `pilot_v6.R` runs a small pilot of these switches.
+
+---
+
 # Version 5: persistence under natural selection
 
 **What changed from version 4:**

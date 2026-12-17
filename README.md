@@ -100,6 +100,29 @@ Each year, for every colony in an apiary of N hives:
 6. **Winter.** Colonies with high mite loads die. Swarm-founded colonies survive their first winter at 0.3 times the
    rate of established colonies.
 
+## Limitations that bear on the conclusions
+
+- **Colony density is not controlled.** In the version 5 results each colony's mite load depends only on its own
+  genotype; there is no reinfestation by drifting or robbing, and no "mite bombs" from collapsing neighbours. The
+  "several hundred hives" conclusion therefore describes colonies that do not exchange mites. In one yard, such an
+  apiary is the opposite of the widely spaced colonies Darwinian beekeeping calls for, and crowding raises mite loads
+  and losses (Seeley & Smith 2015; Peck & Seeley 2019). Density-dependent reinfestation would penalize large dense
+  apiaries and lower the heritability of the measured phenotype, so the size result could weaken or reverse. Version 6
+  adds reinfestation within yards (see `MODEL.md`) to test this.
+- **The apiary and the outside population are assumed to differ greatly.** Outside drones come from an infinite,
+  never-selected population that (in the reference runs) carries 100,000 equally common *csd* alleles. Managed and
+  feral bees exchange genes, share most of the roughly 116-145 *csd* alleles known in the species (Lechner et al. 2014),
+  and feral colonies may themselves be under selection by the mite. If the difference is smaller, gene flow costs less
+  resistance and restores fewer sex alleles than modelled.
+- **Swarm mortality is probably too high.** New swarms get a mite load drawn like an established colony's and then a
+  further first-winter survival factor of 0.3, taken from wild colonies that were already living with the mite
+  (Seeley 2017b), which counts mite deaths twice unless the two hazards are independent. The brood break that comes with
+  swarming, which lowers mite loads (Loftus, Smith & Seeley 2016), is left out. Both deepen the bottleneck; the runs
+  at swarm survival 0.5 and with free refilling show how much.
+- **csd allele counts depend on the number of alleles in the outside population.** Counts of distinct *csd*
+  haplotypes in the 100,000-allele runs are not biologically meaningful (the starting value is just two per founding
+  queen). Diploid-male brood, and the effective number of alleles derived from it, are robust to this choice.
+
 ## License
 
 MIT; see [`LICENSE`](LICENSE).

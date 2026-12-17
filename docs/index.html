@@ -205,17 +205,66 @@
       matings with outside drones. <i>n</i> is the number of independent 30-year runs per cell; hatched cells have a 95%
       Clopper&ndash;Pearson interval wider than 50 percentage points.</figcaption>
   </figure>
+
+  <h3>A negative correlation between queen and worker effects closes the window for gene flow</h3>
+  <p>Colony traits in honey bees have a direct component, expressed by the workers, and a maternal component,
+    expressed through the queen <a href="#ref-brascamp19">[Brascamp &amp; Bijma 2019]</a>, and the two are often
+    negatively correlated genetically <a href="#ref-brascamp16">[Brascamp et al. 2016]</a>. The results above assume
+    no correlation. With a correlation of &minus;0.5 between queen and worker effects on mite load, at the same total
+    heritability of 0.2, closed apiaries still adapted, although less reliably at 100 hives. With 10% of matings
+    outside the apiary, however, almost no apiary both persisted and reached a resistance of 0.80 (Figure 7): 0 of 20
+    runs at 100 and 250 hives and 0 of 10 at 500 hives when empty hives were refilled freely, against 45&ndash;55% without the
+    correlation; and 5&ndash;20% under the harshest persistence setting tested. Because such correlations are common
+    for colony traits, the tolerance of a resistant apiary to gene flow may be much narrower than the uncorrelated
+    model suggests, and possibly absent.</p>
+  <figure>
+    <a href="figures/5_queen_worker.png"><img src="figures/5_queen_worker.png" alt="Share of apiaries that persist and reach 0.80, by apiary size, with and without a queen-worker correlation, closed or with 10% outside matings." loading="lazy"></a>
+    <figcaption><b>Figure 7.</b> Percentage of simulated apiaries that persisted to year 30 and reached a resistance of
+      0.80 by year 20, with no correlation (blue) or a correlation of &minus;0.5 (orange) between queen and worker effects
+      on mite load, in closed apiaries (filled circles) and with 10% of matings outside the apiary (open squares).
+      Panels are three persistence settings. Heritability 0.2, 1,000 loci, 100,000 <i>csd</i> alleles. Bars are 95%
+      Clopper&ndash;Pearson intervals; 20 runs per point (10 at 500 hives) with the correlation, 40 (20 at 500 hives)
+      without.</figcaption>
+  </figure>
 </section>
 
 <section id="limits">
   <h2>Limitations</h2>
-  <p>The model represents only the selective component of Darwinian beekeeping. Its environmental component, including
-    colony spacing, small nest cavities and propolis <a href="#ref-seeley-db">[Seeley 2017a]</a>, is not modelled, nor are
-    mite reinfestation between colonies, the reduction in mite load that accompanies swarming, mite evolution, tolerance
-    independent of mite load, or the exchange of swarms with the feral population. Swarming rate, supersedure and the
-    effect of mite load on colony strength were assumed rather than estimated. Several parameter combinations rest on
-    10 replicate runs, and the corresponding estimates have wide confidence intervals. These results have not been peer
-    reviewed.</p>
+  <p><b>Colony density is not controlled, and this limits the apiary-size result.</b> In the results above each
+    colony's October mite load depends only on its own genotype and environment; there is no reinfestation between
+    colonies by drifting or robbing, so a colony is unaffected by how many neighbours it has or by neighbours that
+    collapse. The conclusion that several hundred hives are needed therefore describes several hundred colonies that do
+    not exchange mites. Kept in one yard, such an apiary would be the opposite of what Darwinian beekeeping recommends,
+    which is widely spaced colonies <a href="#ref-seeley-db">[Seeley 2017a]</a>. Crowded colonies drift more and carry
+    more mites than dispersed ones <a href="#ref-seeley-smith">[Seeley &amp; Smith 2015]</a>, and colonies collapsing
+    under heavy mite loads pass large numbers of mites to their neighbours, mainly when those neighbours rob them
+    <a href="#ref-peck">[Peck &amp; Seeley 2019]</a>. With density-dependent reinfestation, large dense apiaries would be
+    penalized, and the heritability of the measured phenotype would fall because part of a colony's mite load would
+    reflect its neighbours. The size result could weaken or reverse. We have added reinfestation within yards to the
+    model (version 6 in the repository) and are testing whether the size result holds.</p>
+  <p><b>The model assumes a large difference between the apiary and the outside population.</b> Outside drones come
+    from a population that is infinitely large, never changes and has never been under selection, and in the reference
+    runs it carries 100,000 equally common <i>csd</i> alleles. Every outside mating therefore brings in fully
+    susceptible genes and, almost always, a sex allele the apiary lacks. Real managed and feral populations exchange
+    queens, drones and swarms, share most of their <i>csd</i> diversity (about 116 to 145 alleles species-wide
+    <a href="#ref-lechner">[Lechner et al. 2014]</a>), and feral colonies may themselves be under natural selection by
+    the mite. If the difference is smaller, gene flow costs less resistance and restores fewer sex alleles than modelled.</p>
+  <p><b>Swarm mortality is probably too high.</b> A new swarm receives a mite load drawn exactly as for an established
+    colony, and its first-winter survival is then multiplied by a further 0.3. That factor comes from wild colonies near
+    Ithaca, where 0.23 of founder colonies survived their first winter against 0.81 of established ones
+    <a href="#ref-seeley-lh">[Seeley 2017b]</a>. Those colonies already lived with the mite, so the 0.23 includes deaths
+    from mites as well as failures to establish, and applying it on top of mite mortality counts mite deaths twice unless
+    the two hazards are independent and founders carry mite loads like those of established colonies. The model also
+    omits the brood break that comes with swarming, which lowers mite loads in swarming colonies
+    <a href="#ref-loftus">[Loftus et al. 2016]</a>. Both choices deepen the bottleneck. Runs in which a swarm survives
+    at 0.5 times the established rate, or in which empty hives are refilled freely, bound the size of this effect: at
+    100 hives with no gene flow, 48% of apiaries died out at 0.3, against 2% at 0.5 and none with free refilling.</p>
+  <p><b>Other limitations.</b> The model represents only the selective component of Darwinian beekeeping. Its
+    environmental component, including small nest cavities and propolis <a href="#ref-seeley-db">[Seeley 2017a]</a>,
+    is not modelled, nor are mite and virus evolution, tolerance independent of mite load, or the exchange of swarms
+    with the feral population. Swarming rate, supersedure and the effect of mite load on colony strength were assumed
+    rather than estimated. Several parameter combinations rest on 10 replicate runs, and the corresponding estimates
+    have wide confidence intervals. These results have not been peer reviewed.</p>
 </section>
 
 <section id="run">
@@ -346,13 +395,18 @@ Rscript aggregate.R results &amp;&amp; Rscript plots.R results</code></pre>
 <section id="references">
   <h2>References</h2>
   <ol class="refs">
+    <li id="ref-brascamp16">Brascamp EW, Willam A, Boigenzahn C, Bijma P, Veerkamp RF (2016) Heritabilities and genetic correlations for honey yield, gentleness, calmness and swarming behaviour in Austrian honey bees. <i>Apidologie</i> 47:739&ndash;748. <a href="https://doi.org/10.1007/s13592-016-0427-9">doi.org/10.1007/s13592-016-0427-9</a></li>
+    <li id="ref-brascamp19">Brascamp EW, Bijma P (2019) A note on genetic parameters and accuracy of estimated breeding values in honey bees. <i>Genetics Selection Evolution</i> 51:71. <a href="https://doi.org/10.1186/s12711-019-0510-6">doi.org/10.1186/s12711-019-0510-6</a></li>
     <li id="ref-alphasimr">Gaynor RC, Gorjanc G, Hickey JM (2021) AlphaSimR: an R package for breeding program simulations. <i>G3: Genes, Genomes, Genetics</i> 11(2):jkaa017. <a href="https://doi.org/10.1093/g3journal/jkaa017">doi.org/10.1093/g3journal/jkaa017</a></li>
     <li id="ref-guichard">Guichard M, Dietemann V, Neuditschko M, Dainat B (2020) Advances and perspectives in selecting resistance traits against the parasitic mite <i>Varroa destructor</i> in honey bees. <i>Genetics Selection Evolution</i> 52:71. <a href="https://doi.org/10.1186/s12711-020-00591-1">doi.org/10.1186/s12711-020-00591-1</a></li>
     <li id="ref-harbo">Harbo JR, Harris JW (1999) Heritability in honey bees (Hymenoptera: Apidae) of characteristics associated with resistance to <i>Varroa jacobsoni</i> (Mesostigmata: Varroidae). <i>Journal of Economic Entomology</i> 92:261&ndash;265. <a href="https://www.ars.usda.gov/ARSUserFiles/60500500/PDFFiles/301-400/364-Harbo--Heritability%20in%20Honey%20Bees.pdf">link</a></li>
     <li id="ref-lechner">Lechner S, Ferretti L, Schöning C, Kinuthia W, Willemsen D, Hasselmann M (2014) Nucleotide variability at its limit? Insights into the number and evolutionary dynamics of the sex-determining specificities of the honey bee <i>Apis mellifera</i>. <i>Molecular Biology and Evolution</i> 31:272&ndash;287. <a href="https://doi.org/10.1093/molbev/mst207">doi.org/10.1093/molbev/mst207</a></li>
+    <li id="ref-loftus">Loftus JC, Smith ML, Seeley TD (2016) How honey bee colonies survive in the wild: testing the importance of small nests and frequent swarming. <i>PLoS ONE</i> 11:e0150362. <a href="https://doi.org/10.1371/journal.pone.0150362">doi.org/10.1371/journal.pone.0150362</a></li>
     <li id="ref-simplybee">Obšteter J, Strachan LK, Bubnič J, Prešern J, Gorjanc G (2023) SIMplyBee: an R package to simulate honeybee populations and breeding programs. <i>Genetics Selection Evolution</i> 55:31. <a href="https://doi.org/10.1186/s12711-023-00798-y">doi.org/10.1186/s12711-023-00798-y</a></li>
+    <li id="ref-peck">Peck DT, Seeley TD (2019) Mite bombs or robber lures? The roles of drifting and robbing in <i>Varroa destructor</i> transmission from collapsing honey bee colonies to their neighbors. <i>PLoS ONE</i> 14:e0218392. <a href="https://doi.org/10.1371/journal.pone.0218392">doi.org/10.1371/journal.pone.0218392</a></li>
     <li id="ref-seeley-db">Seeley TD (2017a) Darwinian beekeeping: an evolutionary approach to apiculture. <i>Bees for Development Journal</i> 122. <a href="https://issuu.com/beesfd/docs/122_bfdj_mar2017">link</a></li>
     <li id="ref-seeley-lh">Seeley TD (2017b) Life-history traits of wild honey bee colonies living in forests around Ithaca, NY, USA. <i>Apidologie</i> 48:743&ndash;754. <a href="https://doi.org/10.1007/s13592-017-0519-1">doi.org/10.1007/s13592-017-0519-1</a></li>
+    <li id="ref-seeley-smith">Seeley TD, Smith ML (2015) Crowding honeybee colonies in apiaries can increase their vulnerability to the deadly ectoparasite <i>Varroa destructor</i>. <i>Apidologie</i> 46:716&ndash;727. <a href="https://doi.org/10.1007/s13592-015-0361-2">doi.org/10.1007/s13592-015-0361-2</a></li>
     <li id="ref-underwood">Underwood RM, Lawrence BL, Turley NE, Cambron-Kopco LD, Kietzman PM, Traver BE, López-Uribe MM (2023) A longitudinal experiment demonstrates that honey bee colonies managed organically are as healthy and productive as those managed conventionally. <i>Scientific Reports</i> 13:6072. <a href="https://doi.org/10.1038/s41598-023-32824-w">doi.org/10.1038/s41598-023-32824-w</a></li>
     <li id="ref-zayed">Zayed A, Packer L (2005) Complementary sex determination substantially increases extinction proneness of haplodiploid populations. <i>PNAS</i> 102:10742&ndash;10746. <a href="https://doi.org/10.1073/pnas.0502271102">doi.org/10.1073/pnas.0502271102</a></li>
   </ol>
