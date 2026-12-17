@@ -108,7 +108,9 @@
     <tr><td>Swarming probability; afterswarms; supersedure</td><td>0.9; mean 1 (max 2); 0.3 per year</td><td class="src">Assumed</td></tr>
     <tr><td>Strength cost of mites and of diploid-male brood</td><td>exp(&minus;0.5) per SD of log mites; in proportion to diploid-male brood</td><td class="src">Assumed</td></tr>
     <tr><td>Drones per queen</td><td>mean 15</td><td class="src">Assumed</td></tr>
-    <tr><td>Sex locus (csd)</td><td>diploid males are lost brood; outside population carries every csd allele</td><td class="src">Complementary sex determination <a href="#ref-zayed">[Zayed &amp; Packer 2005]</a>; about 116 to 145 csd alleles worldwide <a href="#ref-lechner">[Lechner et al. 2014]</a></td></tr>
+    <tr><td>Sex locus (csd)</td><td>diploid males are lost brood; outside population carries 128 equally common csd alleles</td><td class="src">Complementary sex determination <a href="#ref-zayed">[Zayed &amp; Packer 2005]</a>; about 116 to 145 csd alleles worldwide <a href="#ref-lechner">[Lechner et al. 2014]</a></td></tr>
+    <tr><td>Reinfestation within yards (version 6, Figure 8 only)</td><td>mite exchange with yard neighbours up to 0.5 (half reached at 10 neighbours); collapsing colonies pass 0.5 of their mites; yards of all hives, 10 hives or 1 hive</td><td class="src">Assumed; drift and robbing in <a href="#ref-seeley-smith">[Seeley &amp; Smith 2015]</a>, <a href="#ref-peck">[Peck &amp; Seeley 2019]</a></td></tr>
+    <tr><td>Brood break at swarming (version 6, Figure 9 only)</td><td>October mite load cut by 50% in new swarms and 30% in parent hives</td><td class="src">Assumed; swarming lowers mite loads <a href="#ref-loftus">[Loftus et al. 2016]</a></td></tr>
     <tr><td>Run length; resistance target</td><td>30 years; 0.80 untreated survival by year 20</td><td class="src">Design choice</td></tr>
     <tr><td>Simulation engine</td><td>SIMplyBee 0.4.1 on AlphaSimR 1.6.1</td><td class="src"><a href="#ref-simplybee">[Obšteter et al. 2023]</a>; <a href="#ref-alphasimr">[Gaynor et al. 2021]</a></td></tr>
   </table></div>
@@ -144,61 +146,72 @@
   <h2>Results</h2>
   <p>Unless stated otherwise, results are for apiaries in which a newly founded swarm survives its first winter at
     0.3 times the rate of an established colony, the ratio observed in wild colonies near Ithaca
-    <a href="#ref-seeley-lh">[Seeley 2017b]</a>, and in which each colony experiences winter independently.</p>
+    <a href="#ref-seeley-lh">[Seeley 2017b]</a>, in which each colony experiences winter independently, and in which
+    colonies do not exchange mites. The outside population carries 128 equally common <i>csd</i> alleles, close to the
+    116 to 145 estimated species-wide <a href="#ref-lechner">[Lechner et al. 2014]</a>. Sex-locus diversity is reported as
+    the effective number of <i>csd</i> alleles among queens (1 / sum of squared allele frequencies), which sets the
+    expected share of diploid-male brood: about 1 / (effective number), so 20 effective alleles give about 5%. These
+    reference runs are version 6 of the model (block J in the repository); the queen&ndash;worker results come from
+    version 5, with 100,000 <i>csd</i> alleles.</p>
 
   <h3>An untreated apiary crashes, then recovers as resistance increases</h3>
   <p>In a closed apiary of 250 hives with a heritability of 0.2, mite-induced mortality reduced the population to
-    approximately 20 colonies by year 7 (Figure 2a). Survivors were drawn disproportionately from the resistant tail of
-    the distribution, and resistance rose steadily thereafter, from 0.30 to 0.84 by year 20 (Figure 2b). The bottleneck,
-    however, eroded the sex locus: queens carried roughly 500 <i>csd</i> alleles at the outset but about 30 by year
-    8 (Figure 2c), and diploid-male brood reached about 10% (Figure 2d).</p>
+    about 16 colonies by year 8 (Figure 2a). Survivors were drawn disproportionately from the resistant tail of the
+    distribution, and resistance rose steadily thereafter, from 0.30 to 0.83 by year 20 (Figure 2b). The bottleneck,
+    however, eroded the sex locus: the effective number of <i>csd</i> alleles among queens fell from about 100 at the
+    outset to under 10 (Figure 2c), and diploid-male brood rose to 13&ndash;14% and stayed there (Figure 2d). With 5%
+    of matings outside the apiary, resistance was nearly unchanged (0.81 at year 20) and diploid-male brood fell to
+    9%.</p>
   <figure>
-    
-    <a href="figures/3_story.png"><img src="figures/3_story.png" alt="Four panels over 30 years: colonies alive, resistance, csd alleles and diploid-male brood." loading="lazy"></a>
-    <figcaption><b>Figure 2.</b> Dynamics of a single 250-hive apiary at heritability 0.2. (a) Colonies alive in spring;
-      (b) expected untreated winter survival; (c) <i>csd</i> alleles carried by queens; (d) diploid-male brood. Line colour
-      indicates the proportion of matings with outside drones. Means are over apiaries still extant; dotted lines mark
-      survival of 0.80 and diploid-male brood of 5%.</figcaption>
+    <a href="figures/3_story.png"><img src="figures/3_story.png" alt="Four panels over 30 years: colonies alive, resistance, effective csd alleles and diploid-male brood." loading="lazy"></a>
+    <figcaption><b>Figure 2.</b> Dynamics of a 250-hive apiary at heritability 0.2. (a) Colonies alive in spring;
+      (b) expected untreated winter survival; (c) effective number of <i>csd</i> alleles among queens; (d) diploid-male
+      brood. Line colour indicates the proportion of matings with outside drones. Means are over apiaries still extant;
+      dotted lines mark survival of 0.80 and diploid-male brood of 5%.</figcaption>
   </figure>
 
   <h3>Gene flow slows adaptation but restores sex alleles</h3>
   <p>Matings with drones from outside the apiary have two opposing effects. They introduce unselected alleles at the
     resistance loci, which slows the response to selection (Figure 3), and they introduce new <i>csd</i> alleles, which
-    counteract their loss during the bottleneck (Figure 4). Larger apiaries retained more alleles at every level of gene
-    flow, because the crash leaves more surviving queens.</p>
+    counteract their loss during the bottleneck (Figure 4). Apiary size mattered more for the sex locus than gene flow
+    did: at year 20 a closed apiary kept 4 effective alleles at 50 hives, 10 at 250, 20 at 500 and 29 at 1,000 hives,
+    and 5 to 10% outside matings added only a few (11 to 12 at 250 hives, 21 at 500, 34 to 35 at 1,000).</p>
   <figure>
-    
-    <a href="figures/nov12/time_swarm03_2_resistance_independent_winters.png"><img src="figures/nov12/time_swarm03_2_resistance_independent_winters.png" alt="Resistance over 30 years by apiary size and outside matings." loading="lazy"></a>
+    <a href="figures/4b_resistance_time.png"><img src="figures/4b_resistance_time.png" alt="Resistance over 30 years by apiary size and outside matings." loading="lazy"></a>
     <figcaption><b>Figure 3.</b> Expected untreated winter survival over 30 years, by apiary size (panels) and proportion
-      of matings with outside drones (lines). Heritability 0.2. Unselected stock begins at 0.30; the dashed line marks
-      0.80. Bands are &plusmn;1 SD.</figcaption>
+      of matings with outside drones (lines). Heritability 0.2. Unselected stock begins at 0.30; the dotted line marks
+      0.80. Means over apiaries still extant.</figcaption>
   </figure>
   <figure>
-    
-    <a href="figures/nov12/time_swarm03_3_csd_diversity_independent_winters.png"><img src="figures/nov12/time_swarm03_3_csd_diversity_independent_winters.png" alt="csd alleles over 30 years by apiary size and outside matings." loading="lazy"></a>
-    <figcaption><b>Figure 4.</b> Number of <i>csd</i> alleles carried by queens over 30 years, by apiary size and
-      proportion of matings with outside drones.</figcaption>
+    <a href="figures/4_csd_effective.png"><img src="figures/4_csd_effective.png" alt="Effective csd alleles over 30 years by apiary size and outside matings." loading="lazy"></a>
+    <figcaption><b>Figure 4.</b> Effective number of <i>csd</i> alleles among queens over 30 years, by apiary size and
+      proportion of matings with outside drones (log scale). The dotted line marks 20 effective alleles, about 5%
+      diploid-male brood.</figcaption>
   </figure>
 
   <h3>A trade-off between resistance and sex-allele diversity</h3>
-  <p>Plotting the two outcomes against each other makes the trade-off explicit (Figure 5). Closed apiaries attained
-    the highest resistance but retained the fewest sex alleles (18 at year 20 in the 250-hive apiary). With 5% outside
-    matings, resistance was nearly unchanged (0.81) while the number of alleles roughly doubled (37). At 10% and above,
-    the influx of susceptible alleles held resistance below the 0.80 threshold (0.78 at 10%, 0.66 at 25%).</p>
+  <p>Plotting the two outcomes against each other shows the trade-off (Figure 5). Closed apiaries reached the highest
+    resistance; 5% outside matings cost little resistance (0.81 against 0.83 at 250 hives) and added a few effective
+    alleles; at 10% and above the influx of susceptible alleles held resistance at or below the 0.80 threshold (0.76
+    at 10% and 0.69 at 25% in the 250-hive apiary). Only apiaries of 500 hives or more reached about 20 effective
+    alleles, whatever the gene flow. An earlier version of this page reported raw allele counts (18 against 37
+    alleles at 250 hives), which overstated the benefit of gene flow: most of the extra alleles were rare and did
+    little to reduce diploid-male brood.</p>
   <figure>
-    
-    <a href="figures/2_tradeoff.png"><img src="figures/2_tradeoff.png" alt="Scatter of resistance against csd alleles at year 20, coloured by outside matings." loading="lazy"></a>
-    <figcaption><b>Figure 5.</b> Resistance against <i>csd</i> allele number at year 20, heritability 0.2. Each point is one combination of apiary size (point area) and proportion of matings with outside drones (colour); x is mean resistance and y the mean number of <i>csd</i> alleles carried by queens, both at year 20 over apiaries still extant. The shaded region marks resistance of 0.80 or
-      more.</figcaption>
+    <a href="figures/2_tradeoff.png"><img src="figures/2_tradeoff.png" alt="Scatter of resistance against effective csd alleles at year 20, coloured by outside matings." loading="lazy"></a>
+    <figcaption><b>Figure 5.</b> Resistance against the effective number of <i>csd</i> alleles at year 20, heritability
+      0.2. Each point is one combination of apiary size (point area) and proportion of matings with outside drones
+      (colour), averaged over apiaries still extant. The shaded region marks resistance of 0.80 or more; the dotted line
+      marks 20 effective alleles.</figcaption>
   </figure>
 
   <h3>Conditions for a resistant apiary with an intact sex locus</h3>
   <p>We scored a run as successful when the apiary persisted to year 30, reached a resistance of 0.80 by year 20,
-    and had no more than 5% diploid-male brood at year 20 (Figure 6). Success required a heritability of at least 0.2,
-    an apiary of several hundred hives, and no more than about 10% of matings with outside drones. At heritability 0.1,
-    no combination of apiary size and gene flow produced a successful apiary.</p>
+    and had no more than 5% diploid-male brood at year 20 (Figure 6). Success required a heritability of at least 0.2
+    and an apiary of about 500 hives or more: at heritability 0.2, 45 to 55% of runs succeeded at 500 hives with up
+    to 10% outside matings, and 90% at 1,000 hives with up to 5%. At heritability 0.1, no combination succeeded. At
+    250 hives or fewer, most apiaries that became resistant still had too much diploid-male brood.</p>
   <figure>
-    
     <a href="figures/1_recipe_map.png"><img src="figures/1_recipe_map.png" alt="Heatmap of success by apiary size, outside matings and heritability." loading="lazy"></a>
     <figcaption><b>Figure 6.</b> Percentage of simulated apiaries that persisted to year 30, reached a resistance of 0.80
       by year 20 and had diploid-male brood of 5% or less at year 20, by heritability, apiary size and proportion of
@@ -222,15 +235,66 @@
     <figcaption><b>Figure 7.</b> Percentage of simulated apiaries that persisted to year 30 and reached a resistance of
       0.80 by year 20, with no correlation (blue) or a correlation of &minus;0.5 (orange) between queen and worker effects
       on mite load, in closed apiaries (filled circles) and with 10% of matings outside the apiary (open squares).
-      Panels are three persistence settings. Heritability 0.2, 1,000 loci, 100,000 <i>csd</i> alleles. Bars are 95%
-      Clopper&ndash;Pearson intervals; 20 runs per point (10 at 500 hives) with the correlation, 40 (20 at 500 hives)
-      without.</figcaption>
+      Panels are three persistence settings. Heritability 0.2, 1,000 loci, 100,000 <i>csd</i> alleles (version 5).
+      Bars are 95% Clopper&ndash;Pearson intervals; 20 runs per point (10 at 500 hives) with the correlation, 40 (20 at
+      500 hives) without.</figcaption>
+  </figure>
+
+  <h3>Reinfestation between neighbouring colonies removes the advantage of a large apiary</h3>
+  <p>In version 6 colonies in the same yard exchange mites. Each colony's October mite load mixes its own load with
+    the mean of its yard neighbours, up to half of it as the yard fills (drifting and robbing), and colonies that
+    collapse pass half their mites to their neighbours (mite bombs). Own mite loads are rescaled so that unselected
+    colonies in a yard of 20 hives still survive winter at 0.30; the penalty is therefore relative, larger yards being
+    worse and isolated colonies better than the reference. We compared three layouts: all hives in one yard, yards of
+    10 hives, and colonies spaced apart (no neighbours), at heritability 0.2 (Figure 8).</p>
+  <p>Every layout slowed selection. In yards, part of each colony's mite load came from its neighbours, so mite load
+    reflected genotype less; spaced colonies carried fewer mites than in the reference runs (the price of the
+    calibration), so fewer died and selection was weaker.
+    With all hives in one yard, size no longer protected the apiary: 25% of closed 500-hive apiaries died out, against
+    none without reinfestation, mean resistance at year 20 was 0.66&ndash;0.71 at every size, and no more than 20% of
+    apiaries reached 0.80 even by year 30. Yards of 10 hives all but prevented extinction from 100 hives upward and kept more sex
+    alleles, but resistance at year 20 was 0.69&ndash;0.73, and closed apiaries that reached 0.80 did so only between
+    years 22 and 28 (33&ndash;100% of runs by year 30).
+    Spaced colonies did not die out, and closed apiaries reached 0.80 by year 30 in nearly every run, but only
+    10&ndash;30% did so by year 20. With 5% or 10% outside matings, at most 13% of apiaries in any layout reached 0.80 by year
+    20; by year 30, at most 10% did in yards, while spaced colonies with 5% outside matings got there in 50&ndash;100%
+    of runs. Under reinfestation, then, the size result does not survive: what
+    matters is how colonies are spread out, and even then adaptation takes about a decade longer and tolerates less gene flow.</p>
+  <figure>
+    <a href="figures/6_reinfestation.png"><img src="figures/6_reinfestation.png" alt="Share of apiaries that persist and reach 0.80 and share that die out, by apiary size and layout, at 0, 5 and 10% outside matings." loading="lazy"></a>
+    <figcaption><b>Figure 8.</b> Percentage of simulated apiaries that persisted to year 30 and reached a resistance of
+      0.80 by year 20 (top) and that died out within 30 years (bottom), without reinfestation (reference) and with all
+      hives in one yard, yards of 10 hives, or colonies spaced apart. Columns are 0, 5 and 10% outside matings.
+      Heritability 0.2, 128 <i>csd</i> alleles, swarm survival 0.3. Bars are 95% Clopper&ndash;Pearson intervals; 40
+      runs per point (20 at 500, 10 at 1,000 hives).</figcaption>
+  </figure>
+
+  <h3>Swarm founding: easier founding prevents collapse; a brood break slows selection</h3>
+  <p>The reference runs probably make swarm founding too hard (see <a href="#limits">Limitations</a>). We tested
+    two changes: first-winter survival of new swarms at 0.5 rather than 0.3 times that of an established colony, and
+    a brood break, in which a new swarm's October mite load is halved and that of a parent hive that swarmed is cut by
+    30% <a href="#ref-loftus">[Loftus et al. 2016]</a> (Figure 9). Each change removed most extinctions. Survival of
+    0.5 alone made resistance faster and more reliable: in closed apiaries 95&ndash;100% of runs reached 0.80 by year
+    20 from 100 hives upward, and with 5% outside matings 75% did at 100 hives and 93% at 250. The brood break kept
+    the bottleneck shallow, so many more colonies survived (at 250 hives the spring minimum was 68 colonies against 14)
+    and diploid-male brood stayed near 3%. But it also weakened selection, because colonies with low mite loads
+    survived whatever their genotype: closed apiaries still became resistant, while with 5% outside matings
+    resistance reached 0.80 only around year 23, so few runs counted by year 20 (0&ndash;20%), although all reached it
+    by year 30 at 250 hives or more.</p>
+  <figure>
+    <a href="figures/7_swarm_founding.png"><img src="figures/7_swarm_founding.png" alt="Share of apiaries that persist and reach 0.80 and share that die out, by apiary size and swarm-founding setting, at 0 and 5% outside matings." loading="lazy"></a>
+    <figcaption><b>Figure 9.</b> Percentage of simulated apiaries that persisted to year 30 and reached a resistance of
+      0.80 by year 20 (top) and that died out within 30 years (bottom), by first-winter survival of new swarms (0.3,
+      the reference, or 0.5) and with or without a brood break (October mite load cut by 50% in new swarms and 30% in
+      parent hives that swarmed). Columns are 0 and 5% outside matings. Heritability 0.2, 128 <i>csd</i> alleles,
+      independent winters, no reinfestation. Bars are 95% Clopper&ndash;Pearson intervals; 40 runs per point (20 at
+      500, 10 at 1,000 hives).</figcaption>
   </figure>
 </section>
 
 <section id="limits">
   <h2>Limitations</h2>
-  <p><b>Colony density is not controlled, and this limits the apiary-size result.</b> In the results above each
+  <p><b>Colony density matters, and it overturns the apiary-size result.</b> In the reference runs each
     colony's October mite load depends only on its own genotype and environment; there is no reinfestation between
     colonies by drifting or robbing, so a colony is unaffected by how many neighbours it has or by neighbours that
     collapse. The conclusion that several hundred hives are needed therefore describes several hundred colonies that do
@@ -240,11 +304,13 @@
     under heavy mite loads pass large numbers of mites to their neighbours, mainly when those neighbours rob them
     <a href="#ref-peck">[Peck &amp; Seeley 2019]</a>. With density-dependent reinfestation, large dense apiaries would be
     penalized, and the heritability of the measured phenotype would fall because part of a colony's mite load would
-    reflect its neighbours. The size result could weaken or reverse. We have added reinfestation within yards to the
-    model (version 6 in the repository) and are testing whether the size result holds.</p>
+    reflect its neighbours. When we added reinfestation within yards (Figure 8), the advantage of a large apiary disappeared:
+    with all hives in one yard, apiaries of every size stalled near a resistance of 0.70 at year 20. How the
+    reinfestation terms are set (how much mite exchange, how strong mite bombs are) is itself uncertain, and was not
+    varied beyond one setting.</p>
   <p><b>The model assumes a large difference between the apiary and the outside population.</b> Outside drones come
-    from a population that is infinitely large, never changes and has never been under selection, and in the reference
-    runs it carries 100,000 equally common <i>csd</i> alleles. Every outside mating therefore brings in fully
+    from a population that is infinitely large, never changes and has never been under selection, and it carries 128 equally
+    common <i>csd</i> alleles (100,000 in version 5). Every outside mating therefore brings in fully
     susceptible genes and, almost always, a sex allele the apiary lacks. Real managed and feral populations exchange
     queens, drones and swarms, share most of their <i>csd</i> diversity (about 116 to 145 alleles species-wide
     <a href="#ref-lechner">[Lechner et al. 2014]</a>), and feral colonies may themselves be under natural selection by
@@ -256,9 +322,9 @@
     from mites as well as failures to establish, and applying it on top of mite mortality counts mite deaths twice unless
     the two hazards are independent and founders carry mite loads like those of established colonies. The model also
     omits the brood break that comes with swarming, which lowers mite loads in swarming colonies
-    <a href="#ref-loftus">[Loftus et al. 2016]</a>. Both choices deepen the bottleneck. Runs in which a swarm survives
-    at 0.5 times the established rate, or in which empty hives are refilled freely, bound the size of this effect: at
-    100 hives with no gene flow, 48% of apiaries died out at 0.3, against 2% at 0.5 and none with free refilling.</p>
+    <a href="#ref-loftus">[Loftus et al. 2016]</a>. Both choices deepen the bottleneck. Raising first-winter survival to 0.5 or adding a brood break
+    removed most extinctions (Figure 9); the brood break also slowed selection, so its net effect on resistance by year 20
+    depends on gene flow.</p>
   <p><b>Other limitations.</b> The model represents only the selective component of Darwinian beekeeping. Its
     environmental component, including small nest cavities and propolis <a href="#ref-seeley-db">[Seeley 2017a]</a>,
     is not modelled, nor are mite and virus evolution, tolerance independent of mite load, or the exchange of swarms
@@ -275,7 +341,8 @@ cd SimBee
 Rscript tests/smoke.R                       # quick check that the model runs
 Rscript run_scenario.R 43 20 results        # the 250-hive reference apiary, 20 runs
 ./run_queue.sh queue_main.txt               # block A on 4 cores
-sbatch slurm_array.sh                       # all 607 scenarios on a SLURM cluster
+sbatch slurm_array.sh                       # all 862 scenarios on a SLURM cluster
+Rscript run_queue_r.R queue_v6.txt results_v6 4   # the 135 version 6 scenarios on 4 cores
 Rscript aggregate.R results &amp;&amp; Rscript plots.R results</code></pre>
   <p>Full model description, parameters and every script's arguments are in
     <a href="https://github.com/harpur/SimBee/blob/main/MODEL.md">MODEL.md</a>; full result tables in
@@ -293,11 +360,14 @@ Rscript aggregate.R results &amp;&amp; Rscript plots.R results</code></pre>
   <div class="charts">
     <div class="chart"><h4>Resistance: expected untreated winter survival</h4><div id="ch-surv"></div></div>
     <div class="chart"><h4>Apiaries still alive (%)</h4><div id="ch-alive"></div></div>
-    <div class="chart"><h4>csd alleles carried by queens</h4><div id="ch-csd"></div></div>
+    <div class="chart"><h4>Effective number of <i>csd</i> alleles (1 / diploid-male brood share; axis capped at 100)</h4><div id="ch-csd"></div></div>
     <div class="chart"><h4>Diploid-male brood (%)</h4><div id="ch-dm"></div></div>
   </div>
   <div id="legend" class="legend"></div>
   <p class="muted" style="font-size:14px">Survival, <i>csd</i> and diploid-male values are means over extant apiaries and are not shown when fewer than three remain.
+    Runs with swarm survival 0.3 use an outside population with 128 <i>csd</i> alleles (model version 6); runs with 0.5
+    and 1 use 100,000 alleles (version 5), whose effective allele numbers in the first years are inflated. The dotted
+    line on the <i>csd</i> chart marks 20 effective alleles, equivalent to 5% diploid-male brood.
     An apiary is scored resistant when expected untreated winter survival reached 0.80 by year 20 and the apiary persisted to year 30.</p>
 </section>
 
@@ -382,8 +452,8 @@ Rscript aggregate.R results &amp;&amp; Rscript plots.R results</code></pre>
     const ser=k=>rows.map(r=>({col:col(r.m),on:r.m===state.m,vals:k==='alive'?r.alive.map(v=>v*100):k==='dm'?mask(r,'dm').map(v=>v==null?null:v*100):mask(r,k)}));
     chart(document.getElementById('ch-surv'), ser('surv'), 1, v=>v.toFixed(2), 0.8);
     chart(document.getElementById('ch-alive'), ser('alive'), 100, v=>Math.round(v));
-    const csdMax=Math.max(...rows.flatMap(r=>mask(r,'csd').filter(v=>v!=null)));
-    chart(document.getElementById('ch-csd'), ser('csd'), Math.ceil(csdMax/50)*50, v=>Math.round(v));
+    const neMax=Math.min(100, Math.max(...rows.flatMap(r=>mask(r,'ne').filter(v=>v!=null))));
+    chart(document.getElementById('ch-csd'), ser('ne'), Math.ceil(neMax/10)*10, v=>Math.round(v), 20);
     const dmMax=Math.max(10,...rows.flatMap(r=>mask(r,'dm').filter(v=>v!=null).map(v=>v*100)));
     chart(document.getElementById('ch-dm'), ser('dm'), Math.ceil(dmMax/5)*5, v=>Math.round(v), 5);
     document.getElementById('legend').innerHTML='<span style="color:var(--muted)">Outside matings:</span>'+rows.map(r=>'<span style="font-weight:'+(r.m===state.m?700:400)+'"><i style="background:'+col(r.m)+'"></i>'+Math.round(r.m*100)+'%</span>').join('');
