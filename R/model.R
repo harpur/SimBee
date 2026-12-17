@@ -63,15 +63,14 @@ defaultParams <- function() {
     # version 6 (all off by default; with these values the model reproduces version 5 draw for draw)
     # Reinfestation between colonies. The N hives stand in yards of yardSize hives (Inf = one yard).
     # Each October the colonies are placed in randomly chosen hives, and a colony's mite count is
-    #   M = M_own + drift + bomb
-    #   drift = driftMax * k / (k + driftHalf) * (mean own count of its k yard neighbours)
-    #   bomb  = bombShare * (sum of own counts of yard neighbours collapsing this autumn) / k
-    # where a colony is collapsing when its own count is above octDeathMites (mite bombs: robbing and
-    # drifting from collapsing colonies). Drift grows with the number of neighbours and saturates.
-    # The calibration of octMeanMites (Underwood et al. 2023) is taken to include drift at a yard of
-    # yardRef hives: own counts are scaled down by 1 + driftMax * (yardRef-1) / (yardRef-1 + driftHalf),
-    # so smaller yards are better off than the calibration and larger ones worse. survExpected stays the
-    # expected survival of a colony with a given genotype at that reference density, without mite bombs.
+    #   M = (1 - d) * M_own + d * (mean own count of its k yard neighbours) + bomb,  d = driftMax * k / (k + driftHalf)
+    #   bomb = bombShare * (sum of own counts of yard neighbours collapsing this autumn) / k
+    # Drift exchanges mites between neighbours, more so the more neighbours there are (it saturates); a colony is
+    # collapsing when its own count is above octDeathMites, and its mites then pass to its neighbours (mite bombs:
+    # robbing and drifting from collapsing colonies). Own counts are shifted so that unselected colonies in a yard
+    # of yardRef hives still survive winter at baseSurvival (the Underwood calibration is taken to include
+    # reinfestation at that density): smaller yards fare better than the calibration, larger ones worse.
+    # survExpected stays the expected survival of a colony of a given genotype without reinfestation.
     yardSize = Inf, driftMax = 0, driftHalf = 10, yardRef = 20, bombShare = 0,
     # Swarm brood break: the share by which a broodless period cuts the October mite count of a colony
     # founded by a swarm (prime swarm or afterswarm; swarmMiteCut) and of a parent hive that swarmed and
@@ -368,22 +367,42 @@ neCsd <- function(h) {
   1 / sum(p^2)
 }
 
-# Reinfestation within yards (see defaultParams). lnM = log own October count (calibrated scale).
-# Returns the log total count, plus own, drift and bomb components for reporting.
-reinfest <- function(lnM, P, cal) {
-  n <- length(lnM)
+# Reinfestation within yards (see defaultParams). lnOwn = log own October count on the calibrated scale.
+#   M = (1 - d) * own + d * (mean own count of yard neighbours) + bomb,  d = driftMax * k / (k + driftHalf)
+#   bomb = bombShare * (sum of own counts of collapsing yard neighbours) / k
+# Drift exchanges mites between colonies (it moves mites, it does not create them); mite bombs add the mites of
+# collapsing neighbours. `shift` lowers own counts so that unselected colonies in a yard of yardRef hives survive
+# winter at baseSurvival (see reinfestShift). Returns the log total count and its parts for reporting.
+reinfest <- function(lnOwn, P, cal, shift = 0, yard = NULL) {
+  n <- length(lnOwn)
   if (P$driftMax <= 0 && P$bombShare <= 0)
-    return(list(lnM = lnM, own = exp(lnM), drift = rep(0, n), bomb = rep(0, n), nCollapsing = 0L))
-  sat <- function(k) k / (k + P$driftHalf)
-  own <- exp(lnM) / (1 + P$driftMax * sat(P$yardRef - 1))
-  yard <- if (is.finite(P$yardSize)) ceiling(sample.int(P$N, n) / P$yardSize) else rep(1L, n)
+    return(list(lnM = lnOwn, own = exp(lnOwn), drift = rep(0, n), bomb = rep(0, n), nCollapsing = 0L))
+  own <- exp(lnOwn + shift)
+  if (is.null(yard)) yard <- if (is.finite(P$yardSize)) ceiling(sample.int(P$N, n) / P$yardSize) else rep(1L, n)
   k <- ave(own, yard, FUN = length) - 1                       # yard neighbours
-  sumOwn <- ave(own, yard, FUN = sum)
-  drift <- ifelse(k > 0, P$driftMax * sat(k) * (sumOwn - own) / pmax(k, 1), 0)
+  d <- P$driftMax * k / (k + P$driftHalf)
+  meanNb <- ifelse(k > 0, (ave(own, yard, FUN = sum) - own) / pmax(k, 1), 0)
+  drift <- d * (meanNb - own)                                 # net mites gained by drift (negative = lost)
   coll <- own > P$octDeathMites
   sumColl <- ave(own * coll, yard, FUN = sum)
   bomb <- ifelse(k > 0, P$bombShare * (sumColl - own * coll) / pmax(k, 1), 0)
   list(lnM = log(own + drift + bomb), own = own, drift = drift, bomb = bomb, nCollapsing = sum(coll))
+}
+
+# Shift (log scale) of own mite counts such that unselected colonies in yards of yardRef hives survive winter at
+# baseSurvival under both death rules. Monte Carlo with its own seed; the main random stream is left untouched.
+reinfestShift <- function(P, cal) {
+  if (P$driftMax <= 0 && P$bombShare <= 0) return(0)
+  had <- exists(".Random.seed", envir = .GlobalEnv); if (had) old <- get(".Random.seed", envir = .GlobalEnv)
+  on.exit(if (had) assign(".Random.seed", old, envir = .GlobalEnv) else rm(".Random.seed", envir = .GlobalEnv))
+  set.seed(20261217)
+  nY <- 2000; yard <- rep(seq_len(nY), each = P$yardRef); n <- length(yard)
+  z <- rnorm(n); w <- rnorm(n, 0, P$sdWinter)
+  surv <- function(sh) {
+    rf <- reinfest(cal$mu + cal$s * z, P, cal, shift = sh, yard = yard)
+    mean(rf$lnM + cal$lnW + w <= log(P$deathMites) & exp(rf$lnM) <= P$octDeathMites)
+  }
+  uniroot(function(sh) surv(sh) - P$baseSurvival, c(-4, 2), tol = 1e-4)$root
 }
 
 # ---- one replicate: Seeley-style natural selection -----------------------------------
@@ -417,6 +436,8 @@ runReplicate <- function(params = list()) {
   cal <- miteCalibration(P)
   varE <- 1 - P$h2
   sdSurvGivenG <- sqrt(cal$s^2 * varE + P$sdWinter^2)
+  rfShift <- reinfestShift(P, cal)                     # 0 unless reinfestation is on
+  cal$reinfestShift <- rfShift
   lnDeath <- log(P$deathMites)
 
   # in population mode the founders already carry csd alleles sampled from the population
@@ -504,7 +525,7 @@ runReplicate <- function(params = list()) {
     lnM <- cal$mu + cal$s * (G + rnorm(nSummer, 0, sqrt(varE)))
     # -- version 6: swarm brood break and reinfestation (no random draws unless switched on) --
     lnM <- lnM + log1p(-P$swarmMiteCut) * founder + log1p(-P$parentMiteCut) * swarmedParent
-    rf <- reinfest(lnM, P, cal)
+    rf <- reinfest(lnM, P, cal, shift = rfShift)
     lnM <- rf$lnM
     mites <- exp(lnM)
     hom <- pHomBroodVec(prog, cg$allF, cg$nF, SP)
