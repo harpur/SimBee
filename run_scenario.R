@@ -25,9 +25,6 @@ res <- if (file.exists(file)) readRDS(file) else list(scenario = row, reps = lis
 params <- modifyList(fixedParams, as.list(row[c("arch", "rQW", "h2", "N", "m", "cull", "swarmSurv", "sdYear", "nCsdAlleles")]))
 params$freqRange <- freqRanges[[row$freq]]
 params$majorDom <- isTRUE(row$dom)
-# version 6 columns (absent from grids written before version 6)
-for (k in c("yardSize", "driftMax", "bombShare", "swarmMiteCut", "parentMiteCut"))
-  if (!is.null(row[[k]])) params[[k]] <- row[[k]]
 # optional overrides, e.g. BEESIM_OVERRIDES="feralMode=static,years=25"
 ov <- Sys.getenv("BEESIM_OVERRIDES")
 if (nzchar(ov)) for (kv in strsplit(strsplit(ov, ",")[[1]], "=")) {

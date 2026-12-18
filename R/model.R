@@ -60,22 +60,6 @@ defaultParams <- function() {
     # count in both winter-death rules; the untreated count is still what sets next spring's strength and
     # the cull, and survExpected stays the untreated (genetic) survival. No carryover between years.
     treat = FALSE, treatEff = 0.9, treatEffSD = 0.05, treatEffMax = 0.99,
-    # version 6 (all off by default; with these values the model reproduces version 5 draw for draw)
-    # Reinfestation between colonies. The N hives stand in yards of yardSize hives (Inf = one yard).
-    # Each October the colonies are placed in randomly chosen hives, and a colony's mite count is
-    #   M = (1 - d) * M_own + d * (mean own count of its k yard neighbours) + bomb,  d = driftMax * k / (k + driftHalf)
-    #   bomb = bombShare * (sum of own counts of yard neighbours collapsing this autumn) / k
-    # Drift exchanges mites between neighbours, more so the more neighbours there are (it saturates); a colony is
-    # collapsing when its own count is above octDeathMites, and its mites then pass to its neighbours (mite bombs:
-    # robbing and drifting from collapsing colonies). Own counts are shifted so that unselected colonies in a yard
-    # of yardRef hives still survive winter at baseSurvival (the Underwood calibration is taken to include
-    # reinfestation at that density): smaller yards fare better than the calibration, larger ones worse.
-    # survExpected stays the expected survival of a colony of a given genotype without reinfestation.
-    yardSize = Inf, driftMax = 0, driftHalf = 10, yardRef = 20, bombShare = 0,
-    # Swarm brood break: the share by which a broodless period cuts the October mite count of a colony
-    # founded by a swarm (prime swarm or afterswarm; swarmMiteCut) and of a parent hive that swarmed and
-    # was requeened by a daughter (parentMiteCut). 0 = version 5.
-    swarmMiteCut = 0, parentMiteCut = 0,
     # feral background
     # "population": one background population (feral + managed) at base frequencies carrying
     # nCsdAlleles csd alleles. The apiary's founding queens are sampled from it and feral drones
@@ -357,54 +341,6 @@ miteCalibration <- function(P) {
 }
 
 
-# ---- version 6 helpers --------------------------------------------------------------------
-# Effective number of csd alleles, 1 / sum(p^2), from a matrix with one csd haplotype per row.
-# With k equally common alleles this is k; it is what sets diploid-male brood (about 1 / ne under
-# random mating), unlike a count of distinct alleles, which rare alleles inflate.
-neCsd <- function(h) {
-  if (is.null(h) || nrow(h) == 0) return(NA_real_)
-  p <- as.vector(table(apply(h, 1, paste0, collapse = ""))) / nrow(h)
-  1 / sum(p^2)
-}
-
-# Reinfestation within yards (see defaultParams). lnOwn = log own October count on the calibrated scale.
-#   M = (1 - d) * own + d * (mean own count of yard neighbours) + bomb,  d = driftMax * k / (k + driftHalf)
-#   bomb = bombShare * (sum of own counts of collapsing yard neighbours) / k
-# Drift exchanges mites between colonies (it moves mites, it does not create them); mite bombs add the mites of
-# collapsing neighbours. `shift` lowers own counts so that unselected colonies in a yard of yardRef hives survive
-# winter at baseSurvival (see reinfestShift). Returns the log total count and its parts for reporting.
-reinfest <- function(lnOwn, P, cal, shift = 0, yard = NULL) {
-  n <- length(lnOwn)
-  if (P$driftMax <= 0 && P$bombShare <= 0)
-    return(list(lnM = lnOwn, own = exp(lnOwn), drift = rep(0, n), bomb = rep(0, n), nCollapsing = 0L))
-  own <- exp(lnOwn + shift)
-  if (is.null(yard)) yard <- if (is.finite(P$yardSize)) ceiling(sample.int(P$N, n) / P$yardSize) else rep(1L, n)
-  k <- ave(own, yard, FUN = length) - 1                       # yard neighbours
-  d <- P$driftMax * k / (k + P$driftHalf)
-  meanNb <- ifelse(k > 0, (ave(own, yard, FUN = sum) - own) / pmax(k, 1), 0)
-  drift <- d * (meanNb - own)                                 # net mites gained by drift (negative = lost)
-  coll <- own > P$octDeathMites
-  sumColl <- ave(own * coll, yard, FUN = sum)
-  bomb <- ifelse(k > 0, P$bombShare * (sumColl - own * coll) / pmax(k, 1), 0)
-  list(lnM = log(own + drift + bomb), own = own, drift = drift, bomb = bomb, nCollapsing = sum(coll))
-}
-
-# Shift (log scale) of own mite counts such that unselected colonies in yards of yardRef hives survive winter at
-# baseSurvival under both death rules. Monte Carlo with its own seed; the main random stream is left untouched.
-reinfestShift <- function(P, cal) {
-  if (P$driftMax <= 0 && P$bombShare <= 0) return(0)
-  had <- exists(".Random.seed", envir = .GlobalEnv); if (had) old <- get(".Random.seed", envir = .GlobalEnv)
-  on.exit(if (had) assign(".Random.seed", old, envir = .GlobalEnv) else rm(".Random.seed", envir = .GlobalEnv))
-  set.seed(20261217)
-  nY <- 2000; yard <- rep(seq_len(nY), each = P$yardRef); n <- length(yard)
-  z <- rnorm(n); w <- rnorm(n, 0, P$sdWinter)
-  surv <- function(sh) {
-    rf <- reinfest(cal$mu + cal$s * z, P, cal, shift = sh, yard = yard)
-    mean(rf$lnM + cal$lnW + w <= log(P$deathMites) & exp(rf$lnM) <= P$octDeathMites)
-  }
-  uniroot(function(sh) surv(sh) - P$baseSurvival, c(-4, 2), tol = 1e-4)$root
-}
-
 # ---- one replicate: Seeley-style natural selection -----------------------------------
 # Spring:  survivors of last winter (each carries last October's mite count).
 #          Optional cull: kill colonies whose last October count exceeded cullThreshold.
@@ -436,8 +372,6 @@ runReplicate <- function(params = list()) {
   cal <- miteCalibration(P)
   varE <- 1 - P$h2
   sdSurvGivenG <- sqrt(cal$s^2 * varE + P$sdWinter^2)
-  rfShift <- reinfestShift(P, cal)                     # 0 unless reinfestation is on
-  cal$reinfestShift <- rfShift
   lnDeath <- log(P$deathMites)
 
   # in population mode the founders already carry csd alleles sampled from the population
@@ -515,7 +449,6 @@ runReplicate <- function(params = list()) {
     age <- c(age[units$mother[oRows]] + 0L, rep(0L, length(dRows)))  # ages advance at winter
     # swarm-founded colonies (new nest): prime swarms and afterswarms; same order as prog
     founder <- c(units$kind[oRows] == "primeSwarm", units$kind[dRows] == "afterswarm")
-    swarmedParent <- c(rep(FALSE, length(oRows)), units$kind[dRows] == "parentDaughter")
     stopifnot(length(prog@misc$fathers) == nInd(prog), length(age) == nInd(prog))
     nSummer <- nInd(prog)
 
@@ -523,10 +456,6 @@ runReplicate <- function(params = list()) {
     cg <- colonyGenetics(prog, fd$qtl, eff, SP)
     G <- cg$G
     lnM <- cal$mu + cal$s * (G + rnorm(nSummer, 0, sqrt(varE)))
-    # -- version 6: swarm brood break and reinfestation (no random draws unless switched on) --
-    lnM <- lnM + log1p(-P$swarmMiteCut) * founder + log1p(-P$parentMiteCut) * swarmedParent
-    rf <- reinfest(lnM, P, cal, shift = rfShift)
-    lnM <- rf$lnM
     mites <- exp(lnM)
     hom <- pHomBroodVec(prog, cg$allF, cg$nF, SP)
     winterNoise <- rnorm(nSummer, 0, P$sdWinter)
@@ -572,10 +501,6 @@ runReplicate <- function(params = list()) {
       meanFavFreq = mean(fav), nQtlFixed = sum(fav == 1), nQtlLost = sum(fav == 0),
       Fpop = 1 - hExp / H0, Find = 1 - mean(ng == 1) / H0,
       nCsdQueens = nCsdAlleles(prog, simParamBee = SP), nCsdPool = csdPool,
-      neCsdQueens = neCsd(getCsdAlleles(prog, simParamBee = SP)),
-      neCsdPool = neCsd(rbind(getCsdAlleles(prog, simParamBee = SP), getCsdAlleles(cg$allF, simParamBee = SP))),
-      meanMitesOwn = mean(rf$own), meanDrift = mean(rf$drift), meanBomb = mean(rf$bomb),
-      nCollapsing = rf$nCollapsing, r2GMites = if (nSummer > 2 && sd(lnM) > 0) cor(G, lnM)^2 else NA,
       pHomBrood = mean(hom), pColoniesDiploidMales = mean(hom > 0),
       pColoniesDM5 = mean(hom > P$dmBad)
     )
@@ -606,9 +531,6 @@ runReplicate <- function(params = list()) {
     FpopY20 = if (nrow(y20)) y20$Fpop else NA_real_,
     nCsdQueensY20 = if (nrow(y20)) y20$nCsdQueens else NA_real_,
     pHomBroodY20 = if (nrow(y20)) y20$pHomBrood else NA_real_,
-    neCsdQueensY20 = if (nrow(y20)) y20$neCsdQueens else NA_real_,
-    neCsdPoolY20 = if (nrow(y20)) y20$neCsdPool else NA_real_,
-    r2GMitesY20 = if (nrow(y20)) y20$r2GMites else NA_real_,
     nColoniesY20 = if (nrow(y20)) y20$nColonies else NA_real_,
     minSpring = if (nrow(alive) > 1) min(alive$nSpring[-1]) else NA_real_,
     yearMinSpring = if (nrow(alive) > 1) alive$year[-1][which.min(alive$nSpring[-1])] else NA_integer_,

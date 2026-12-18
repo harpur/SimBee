@@ -41,15 +41,13 @@ endVars <- c(survExpected = "survExpectedFinal", survRealized = "survRealizedFin
              totalCulled = "totalCulled", totalEscaped = "totalEscaped", yearTarget = "yearTarget",
              survExpectedY20 = "survExpectedY20", FpopY20 = "FpopY20", nCsdQueensY20 = "nCsdQueensY20",
              pHomBroodY20 = "pHomBroodY20", nColoniesY20 = "nColoniesY20",
-             minSpring = "minSpring", yearMinSpring = "yearMinSpring", totalDiedFounder = "totalDiedFounder",
-             neCsdQueensY20 = "neCsdQueensY20", neCsdPoolY20 = "neCsdPoolY20", r2GMitesY20 = "r2GMitesY20")
+             minSpring = "minSpring", yearMinSpring = "yearMinSpring", totalDiedFounder = "totalDiedFounder")
 yrVars <- c("nSpring", "nCulled", "nSwarmed", "nAfterswarms", "nSuperseded", "nEscaped",
             "nColonies", "pHivesFull", "meanStrength", "meanMites", "medianMites", "pUnder1",
             "survRealized", "survExpected", "meanQueenAge", "meanG", "sdG", "meanFavFreq",
             "nQtlFixed", "nQtlLost", "Fpop", "Find", "nCsdQueens", "nCsdPool", "pHomBrood",
             "pColoniesDiploidMales", "pColoniesDM5", "survExpectedAll", "survMitesRealized", "nDiedDM",
-            "nKilledCutoff", "nFounders", "nDiedFounder", "survEstablished", "survFounders",
-            "neCsdQueens", "neCsdPool", "meanMitesOwn", "meanDrift", "meanBomb", "nCollapsing", "r2GMites")
+            "nKilledCutoff", "nFounders", "nDiedFounder", "survEstablished", "survFounders")
 
 summ <- list(); yearly <- list(); fate <- list()
 for (f in files) {
